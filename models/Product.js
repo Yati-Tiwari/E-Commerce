@@ -1,5 +1,6 @@
 const mongoose  = require("mongoose");
 const Review = require('./Review');
+const User = require("./User");
 const productSchema=new mongoose.Schema({
     // define schema hamara Product ka schema kese dikhega product ka naam hoga,image hogi,price,rating etc hoga  
    name: {
@@ -35,6 +36,17 @@ const productSchema=new mongoose.Schema({
         ref: 'User'
     }
 })
+productSchema.pre("save", async function (next) {
+    if (this.isModified("reviews") && this.reviews.length > 0) {
+        // Populate reviews to access rating
+        await this.populate("reviews");
+        const total = this.reviews.reduce((sum, r) => sum + r.rating, 0);
+        this.avgRating = total / this.reviews.length;
+    } else if (this.reviews.length === 0) {
+        this.avgRating = 0;
+    }
+    next();
+});
 
 // middleware jo BTS mongodb operations karwane par use hota hai and iske andar pre nd post middleware hote hai which are basically used over the schema and before the model is js class.
 

@@ -9,8 +9,9 @@ const User = require('../models/User');
 // route too see the cart
 router.get('/user/cart' ,isLoggedIn , async(req,res)=>{
     let user = await User.findById(req.user._id).populate('cart');
-    res.render('cart/cart' ,  {user})
-})
+    const totalAmount = user.cart.reduce((sum , curr)=> sum+curr.price , 0)
+    const productInfo = user.cart.map((p)=>p.desc).join(',');
+    res.render('cart/cart' , {user, totalAmount , productInfo });})
 
 // actually dding the product to the cart
 router.post('/user/:productId/add' , isLoggedIn , async(req,res)=>{
@@ -22,6 +23,23 @@ router.post('/user/:productId/add' , isLoggedIn , async(req,res)=>{
     await user.save();
     res.redirect('/user/cart');
 })
+router.delete('/cart/:id', async (req, res) => {
+    try {
+        const userId = req.user._id; // assuming user is logged in
+        const productId = req.params.id;
+
+        // Pull the item from user's cart array
+        await User.findByIdAndUpdate(userId, {
+            $pull: { cart: productId }
+        });
+
+        req.flash('success', 'Item removed from cart!');
+        res.redirect('/user/cart'); // redirect back to cart page
+    } catch (e) {
+        req.flash('error', 'Could not remove item from cart.');
+        res.redirect('/cart');
+    }
+});
 
 
 

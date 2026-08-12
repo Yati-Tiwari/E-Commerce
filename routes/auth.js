@@ -27,7 +27,8 @@ router.post('/register' , async(req,res)=>{
     }
     catch(e){
         req.flash('error' , e.message);
-        return res.redirect('/signup');
+        //return res.redirect('/signup');
+        return res.redirect("/register");
     }
 })
 
@@ -42,21 +43,30 @@ router.post('/login',   // pehle path jata hai but yaha pehle authenticate hoga
         failureRedirect: '/login', 
         failureMessage: true 
     }),
-    (req,res)=>{
+    async (req,res)=>{
         // console.log(req.user,'sam');
         req.flash('success' , 'welcome back')
         res.redirect('/products');   // login krne vale ko product nazar aa jyae
 })
 
 // logout
-router.get('/logout' , (req,res)=>{
-    ()=>{
-        req.logout();
-    }
-    req.flash('success' , 'goodbye friends, see you again')
-    res.redirect('/login');
+//logout route 
+router.get("/logout", (req, res, next) => {
+  req.logout(function (err) {
+    if (err) return next(err);
 
-})
+    // Save flash message before destroying session
+    req.flash("success", "Goodbye!");
+
+    // Destroy session and redirect
+    req.session.destroy((err) => {
+      if (err) return next(err);
+      res.clearCookie("connect.sid");
+      res.redirect("/login");
+    });
+  });
+});
 
 
 module.exports = router;
+

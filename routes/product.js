@@ -1,9 +1,9 @@
 const express=require('express');
-const Product = require('../models/Product'); // ye na bhi likho to get k andr Product likhne se Automatically require likh jata hai 
-// const Product=require('../models/Product') // using require fetch data from Product's model
+//const Product = require('../models/Product'); // ye na bhi likho to get k andr Product likhne se Automatically require likh jata hai 
+const Product=require('../models/Product') // using require fetch data from Product's model
 const router=express.Router() //mini instance
 const {validateProduct,isLoggedIn,isSeller, isProductAuthor} = require('../middleware');
-
+//const productController = require('../controllers/product');
 
 // without await,async mongoose,function ki chaining ho jate hai
 

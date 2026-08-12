@@ -3,7 +3,7 @@ const {productSchema , reviewSchema} = require('./schema')
 
 
 const validateProduct = (req,res,next)=>{
-    const {name,img,price,desc} = req.body;   // jb bhi validateProduct ki request aayegi tb req.body mei kuchh hona chahiye body mei saaman jayega (name,img etc)
+    let {name,img,price,desc} = req.body;   // jb bhi validateProduct ki request aayegi tb req.body mei kuchh hona chahiye body mei saaman jayega (name,img etc)
     const {error} = productSchema.validate({name,img,price,desc})   // {} iske andr vale object hain ,,jo bhi output milega vo error mei catch krenge 
     if(error){
         return res.render('error');
@@ -12,7 +12,7 @@ const validateProduct = (req,res,next)=>{
 }
 
 const validateReview = (req,res,next)=>{
-    const {rating,comment} = req.body;
+    let {rating,comment} = req.body;
     const {error} = reviewSchema.validate({rating,comment})
     if(error){
         return res.render('error');

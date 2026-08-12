@@ -13,8 +13,10 @@ router.post('/products/:id/review' , async(req,res)=>{
         const review = new Review({rating,comment});
 
         product.reviews.push(review);
-        await review.save();
-        await product.save();
+        // await review.save();
+        // await product.save();
+        review.save();
+        product.save();
         req.flash('success','Review added successfully') // ye redirect kr rha hai or kaha,ek flash mssg dala screen pr dikha , ten screen chnage mssg gayab, redirect kr rhe hain to prductid mei ddikhega
         res.redirect(`/products/${id}`); // this redirect return at particular  product
     }

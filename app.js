@@ -12,13 +12,20 @@ const LocalStrategy = require('passport-local');
 const User = require('./models/User');
 
 
+if(process.env.NODE_ENV !=='production'){
+  require('dotenv').config();
+}
+
 const productRoutes = require('./routes/product') // router export k liye
 const reviewRoutes = require('./routes/review')
 const authRoutes = require('./routes/auth')
 const cartRoutes = require('./routes/cart')
+const productApi = require('./routes/api/productapi');
+const paymentRoutes = require('./routes/payment');  
 
-
-mongoose.connect('mongodb://127.0.0.1:27017/sam-shop-app')
+const dbURL=process.env.dbURL || 'mongodb://127.0.0.1:27017/sam-shop-app';
+mongoose.connect(dbURL)
+//mongoose.connect('mongodb://127.0.0.1:27017/sam-shop-app')
 .then(()=>{
     console.log("DB connected successfully");
 })
@@ -68,12 +75,18 @@ passport.use(new LocalStrategy(User.authenticate()));
 
 //seeding dummy database
 seedDB();
+app.get('/', (req, res) => {
+  res.render('home');
+});
 
 app.use(productRoutes); // so that here incoming require ke liye path check kiya jaye
 app.use(reviewRoutes);  //so that harr incoming request ke liye path check kiya jaae
 app.use(authRoutes);    //so that harr incoming request ke liye path check kiya jaae
 app.use(cartRoutes);  //so that harr incoming request ke liye path check kiya jaae
+app.use(productApi);
+app.use(paymentRoutes); 
 
-app.listen(8080,()=>{
-    console.log("server connected at port 8080")
-})
+const PORT = process.env.PORT || 8080;
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Server running on port ${PORT}`);
+});
