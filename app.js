@@ -74,7 +74,9 @@ app.use((req,res,next)=>{
 passport.use(new LocalStrategy(User.authenticate()));
 
 //seeding dummy database
-seedDB();
+if (process.env.NODE_ENV !== 'production' || process.env.SEED_DB === 'true') {
+  seedDB();
+}
 app.get('/', (req, res) => {
   res.render('home');
 });
@@ -87,6 +89,10 @@ app.use(productApi);
 app.use(paymentRoutes); 
 
 const PORT = process.env.PORT || 8080;
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Server running on port ${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+}
+
+module.exports = app;

@@ -1,13 +1,12 @@
 const express = require('express');
 const router = express.Router();
-const request = require('request');
 const jsSHA = require('jssha');
 const { v4: uuid } = require('uuid');
 const { isLoggedIn } = require('../middleware');
 
 
 
-router.post('/payment_gateway/payumoney', isLoggedIn, (req, res) => {
+router.post('/payment_gateway/payumoney', isLoggedIn, async (req, res) => {
     req.body.txnid = uuid();
     req.body.email = req.user.email;
     req.body.firstname = req.user.username;
@@ -32,29 +31,32 @@ router.post('/payment_gateway/payumoney', isLoggedIn, (req, res) => {
     pay.surl = "http://localhost:8080/payment/success";
     pay.furl = "http://localhost:8080/payment/fail";
     pay.hash = hash;
-    //Making an HTTP/HTTPS call with request
-    request.post({
-        headers: {
-            'Accept': 'application/json',
-            'Content-Type': 'application/json'
-        },
-        url: 'https://sandboxsecure.payu.in/_payment', //Testing url
-        form: pay
-    }, function (error, httpRes, body) {
-        if (error)
-            res.send(
-                {
-                    status: false,
-                    message: error.toString()
-                }
-            );
-        if (httpRes.statusCode === 200) {
-            res.send(body);
-        } else if (httpRes.statusCode >= 300 &&
-            httpRes.statusCode <= 400) {
-            res.redirect(httpRes.headers.location.toString());
+    // Making an HTTP/HTTPS call with fetch
+    try {
+        const formData = new URLSearchParams(pay);
+        const httpRes = await fetch('https://sandboxsecure.payu.in/_payment', {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: formData
+        });
+
+        const body = await httpRes.text();
+        if (httpRes.status === 200) {
+            return res.send(body);
         }
-    })
+        if (httpRes.status >= 300 && httpRes.status < 400) {
+            return res.redirect(httpRes.headers.get('location'));
+        }
+        return res.status(httpRes.status).send(body);
+    } catch (error) {
+        return res.send({
+            status: false,
+            message: error.toString()
+        });
+    }
 });
 
 router.post('/payment/success', (req, res) => {
